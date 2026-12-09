@@ -10,9 +10,9 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: PipelineStage; label: string }[] = [
   { id: 'inspector', label: 'Inspector' },
-  { id: 'manifest', label: 'Manifest' },
   { id: 'adreno', label: 'Adreno NDK' },
-  { id: 'touch', label: 'Touch Input' },
+  { id: 'shaders', label: 'SPIR-V' },
+  { id: 'profiler', label: 'GPU Profiler' },
   { id: 'export', label: 'Build' },
 ];
 

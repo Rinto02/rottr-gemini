@@ -33,7 +33,7 @@ export function ExportBuildStage({
     <div className="space-y-6">
       <div className="border-b border-slate-800/80 pb-4">
         <h1 className="text-xl font-semibold text-slate-100">
-          05. Build Bundle & Linux/WSL2 Execution Playbook
+          07. Build Bundle & Linux/WSL2 Execution Playbook
         </h1>
         <p className="text-sm text-slate-400 mt-1 max-w-2xl">
           Download the generated project bundle, extract it inside your Linux or WSL2 terminal, and run <span className="font-mono text-slate-300">port.sh</span> to lift PowerPC code, compile the ARM64 Vulkan library, and deploy to your Snapdragon device.
@@ -145,6 +145,19 @@ export function ExportBuildStage({
           <li>
             If shaders hit Adreno proprietary compiler quirks, keep <span className="font-mono text-slate-200">Mesa Turnip</span> selected in Stage 3 and place <span className="font-mono text-slate-200">libvulkan_freedreno.so</span> in your runtime driver loader path.
           </li>
+          {profile.logging?.enabled !== false && (
+            <li>
+              Timestamped boot and diagnostic logs auto-save on device to{' '}
+              <span className="font-mono text-slate-200">
+                {profile.logging?.logDirPath || '/sdcard/rottr-logs'}
+              </span>{' '}
+              — retrieve them anytime with{' '}
+              <span className="font-mono text-slate-200">
+                adb pull {profile.logging?.logDirPath || '/sdcard/rottr-logs'}
+              </span>
+              .
+            </li>
+          )}
         </ol>
       </div>
     </div>

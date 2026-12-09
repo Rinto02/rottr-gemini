@@ -16,8 +16,10 @@ const STAGE_ITEMS: { id: PipelineStage; index: string; title: string; subtitle: 
   { id: 'inspector', index: '01', title: 'ISO & XEX Inspector', subtitle: 'Binary slice & metadata' },
   { id: 'manifest', index: '02', title: 'ReXGlue Manifest', subtitle: 'PowerPC lifting & overrides' },
   { id: 'adreno', index: '03', title: 'Host & Adreno NDK', subtitle: 'WSL2, Clang & Vulkan tuning' },
-  { id: 'touch', index: '04', title: 'Touch & Gamepad', subtitle: 'Overlay layout & haptics' },
-  { id: 'export', index: '05', title: 'Build & Deploy', subtitle: 'Linux script & ZIP archive' },
+  { id: 'shaders', index: '04', title: 'SPIR-V Shaders', subtitle: 'Disassembly & Adreno passes' },
+  { id: 'profiler', index: '05', title: 'GPU Frame Profiler', subtitle: 'Draw calls, vertices & timing' },
+  { id: 'touch', index: '06', title: 'Touch & Perf HUD', subtitle: 'Overlay layout, haptics & metrics' },
+  { id: 'export', index: '07', title: 'Build & Deploy', subtitle: 'Linux script & ZIP archive' },
 ];
 
 export function Sidebar({

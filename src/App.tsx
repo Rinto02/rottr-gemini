@@ -4,8 +4,10 @@ import { CodeExplorer } from './components/CodeExplorer';
 import { Sidebar } from './components/Sidebar';
 import { AdrenoNdkStage } from './components/stages/AdrenoNdkStage';
 import { ExportBuildStage } from './components/stages/ExportBuildStage';
+import { GpuProfilerStage } from './components/stages/GpuProfilerStage';
 import { InspectorStage } from './components/stages/InspectorStage';
 import { ManifestStage } from './components/stages/ManifestStage';
+import { ShaderInspectorStage } from './components/stages/ShaderInspectorStage';
 import { TouchOverlayStage } from './components/stages/TouchOverlayStage';
 import { TopBar } from './components/TopBar';
 import { createBlankProfile, STARTER_PROFILES } from './data/presets';
@@ -124,6 +126,10 @@ export default function App() {
       setSelectedFilePath(`${activeProfile.slug}_manifest.toml`);
     } else if (stage === 'adreno') {
       setSelectedFilePath('CMakeLists.txt');
+    } else if (stage === 'shaders') {
+      setSelectedFilePath('shaders/adreno_spirv_passes.cfg');
+    } else if (stage === 'profiler') {
+      setSelectedFilePath('profiler/adreno_gpu_profiler.toml');
     } else if (stage === 'touch') {
       setSelectedFilePath('android/app/src/main/res/raw/touch_overlay.json');
     } else if (stage === 'export') {
@@ -188,6 +194,22 @@ export default function App() {
 
             {activeStage === 'adreno' && (
               <AdrenoNdkStage
+                profile={activeProfile}
+                onUpdateProfile={updateActiveProfile}
+                onNextStage={() => handleStageChange('shaders')}
+              />
+            )}
+
+            {activeStage === 'shaders' && (
+              <ShaderInspectorStage
+                profile={activeProfile}
+                onUpdateProfile={updateActiveProfile}
+                onNextStage={() => handleStageChange('profiler')}
+              />
+            )}
+
+            {activeStage === 'profiler' && (
+              <GpuProfilerStage
                 profile={activeProfile}
                 onUpdateProfile={updateActiveProfile}
                 onNextStage={() => handleStageChange('touch')}

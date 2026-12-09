@@ -1,4 +1,10 @@
-import { PortProfile, TouchLayoutConfig, VirtualControlItem } from '../types/porting';
+import {
+  AdrenoDriverConfig,
+  AdrenoDriverProfile,
+  PortProfile,
+  TouchLayoutConfig,
+  VirtualControlItem,
+} from '../types/porting';
 
 export const TOUCH_PRESETS: Record<'action' | 'racing' | 'gamepad-only', VirtualControlItem[]> = {
   action: [
@@ -48,6 +54,158 @@ export function createDefaultTouchLayout(preset: 'action' | 'racing' | 'gamepad-
     controls: TOUCH_PRESETS[preset].map((c) => ({ ...c })),
   };
 }
+
+export const DEFAULT_SHADER_OPT = {
+  relaxPrecisionFp16: true,
+  eliminateDeadBranches: true,
+  eliminateDeadInserts: true,
+  scalarizeUniformLoads: true,
+  subgroupBallotOpt: true,
+  stripDebugNames: true,
+};
+
+export const DEFAULT_ASTC_CONFIG = {
+  blockFootprint: 'adaptive-by-usage' as const,
+  transcodeStage: 'hybrid-disk-cache' as const,
+  qualityPreset: 'medium' as const,
+  preserveNormalTwoChannel: true,
+  srgbColorSpacePreserve: true,
+  generateMipmapsOnTranscode: true,
+  cacheBudgetMb: 1024,
+};
+
+export const DEFAULT_AUDIO_CONFIG = {
+  backend: 'oboe-aaudio' as const,
+  xmaDecoderMode: 'ffmpeg-xma2-neon' as const,
+  sampleRateHz: 48000 as const,
+  channelLayout: 'stereo-downmix' as const,
+  framesPerBurst: 192 as const,
+  ringBufferFrames: 2048 as const,
+  aaudioExclusiveMode: true,
+  resamplerQuality: 'sinc-neon' as const,
+};
+
+export const DEFAULT_LOGGING_CONFIG = {
+  enabled: true,
+  logDirPath: '/sdcard/rottr-logs',
+  captureBootLogs: true,
+  captureDiagnosticLogs: true,
+  captureLogcatMirror: true,
+  timestampFormat: 'iso8601-compact' as const,
+  fileNamingPattern: 'split-boot-diag' as const,
+  flushIntervalSec: 5 as const,
+  maxRetainedFiles: 20,
+  grantAllFilesAccess: true,
+};
+
+export const DEFAULT_PERF_HUD_CONFIG = {
+  enabled: true,
+  corner: 'top-left' as const,
+  layoutMode: 'compact-strip' as const,
+  showCpu: true,
+  showGpu: true,
+  showFps: true,
+  showBatteryTempC: true,
+  showBatteryChargePct: true,
+  refreshIntervalMs: 500 as const,
+  opacity: 0.85,
+  fontScale: 1.0,
+  logHudSamplesToSdcard: true,
+};
+
+export const DEFAULT_GAMEPAD_CONFIG = {
+  enabled: true,
+  autoHideTouchOverlay: true,
+  bluetoothEnabled: true,
+  usbOtgEnabled: true,
+  supportXbox360: true,
+  supportNintendoSwitch: true,
+  supportClassicGeneric: true,
+  swapNintendoAbxy: true,
+  enableRumblePassthrough: true,
+  triggerThreshold: 0.12,
+  maxPlayers: 1 as const,
+};
+
+export const DEFAULT_GPU_PROFILER_CONFIG = {
+  enabled: true,
+  enableTimestampQueries: true,
+  enablePipelineStats: true,
+  enableDebugUtilsLabels: true,
+  trackAdrenoGmemBinning: true,
+  monitorShaderStalls: true,
+  monitorMemoryBandwidth: true,
+  triggerMode: 'frame-spike-auto' as const,
+  spikeThresholdMs: 22.0,
+  captureEveryNFrames: 600,
+};
+
+export const DEFAULT_VK_VALIDATION_CONFIG = {
+  strictErrorSeverity: true,
+  severityLevel: 'error-only' as const,
+  enableSyncValidation: true,
+  enableBestPracticesAdreno: false,
+  abortOnValidationError: false,
+  mirrorToSdcardDiagLog: true,
+  bundleKhronosLayerSo: true,
+};
+
+export interface AdrenoDriverPresetMeta {
+  id: string;
+  label: string;
+  driverProfile: AdrenoDriverProfile;
+  archiveName: string;
+  entrypointSo: string;
+  compatNote: string;
+}
+
+export const ADRENO_DRIVER_PRESETS: AdrenoDriverPresetMeta[] = [
+  {
+    id: 'turnip-v25.1.0-r1',
+    label: 'Mesa Turnip v25.1.0-R1 (Freedreno)',
+    driverProfile: 'mesa-turnip',
+    archiveName: 'turnip_v25.1.0_r1_adrenotools.zip',
+    entrypointSo: 'libvulkan_freedreno.so',
+    compatNote: 'Adreno 7xx / 8xx (Snapdragon 8 Gen 1–3 · Best Xenos BCn & geometry compatibility)',
+  },
+  {
+    id: 'turnip-v24.3.0-r9',
+    label: 'Mesa Turnip v24.3.0-R9 LTS (Freedreno)',
+    driverProfile: 'mesa-turnip',
+    archiveName: 'turnip_v24.3.0_r9_lts.zip',
+    entrypointSo: 'libvulkan_freedreno.so',
+    compatNote: 'Adreno 6xx / 7xx (Snapdragon 855–8 Gen 2 · Proven GMEM stability)',
+  },
+  {
+    id: 'qualcomm-800.11',
+    label: 'Qualcomm Adreno 800.11 Proprietary Beta',
+    driverProfile: 'custom-adreno-zip',
+    archiveName: 'qualcomm_v800.11_adrenotools.zip',
+    entrypointSo: 'vulkan.adreno.so',
+    compatNote: 'Adreno 750 / 8xx Elite · Custom libadrenotools injection without ROM updates',
+  },
+  {
+    id: 'system-default',
+    label: 'Android System Vendor ICD (Stock Qualcomm)',
+    driverProfile: 'qualcomm-stock',
+    archiveName: 'system_vendor_icd',
+    entrypointSo: '/vendor/lib64/hw/vulkan.adreno.so',
+    compatNote: 'Uses built-in OEM driver directly without libadrenotools namespace hooking',
+  },
+];
+
+export const DEFAULT_ADRENO_DRIVER_CONFIG: AdrenoDriverConfig = {
+  selectedDriverPreset: 'turnip-v25.1.0-r1',
+  customDriverArchiveName: 'turnip_v25.1.0_r1_adrenotools.zip',
+  customLibraryEntrypoint: 'libvulkan_freedreno.so',
+  customDriverMetaName: 'Mesa Turnip v25.1.0-R1 (Freedreno)',
+  customDriverDir: '/sdcard/rottr-drivers',
+  allowInAppDriverChooser: true,
+  useAdrenotoolsLibdlHook: true,
+  forceTurboGpuClocks: false,
+  autoFallbackToSystemIcd: true,
+  turnipDebugMode: 'auto',
+};
 
 export const STARTER_PROFILES: PortProfile[] = [
   {
@@ -100,16 +258,33 @@ export const STARTER_PROFILES: PortProfile[] = [
     },
     adreno: {
       driverProfile: 'mesa-turnip',
+      driverChooser: { ...DEFAULT_ADRENO_DRIVER_CONFIG },
       targetSocTier: 'adreno-7xx-8xx',
       resolutionScale: 1.0,
+      resolutionScaleX: 1.0,
+      resolutionScaleY: 1.0,
+      lockResolutionAspect: true,
+      aspectRatioMode: 'native-16-9',
+      targetDisplayWidth: 2400,
+      targetDisplayHeight: 1080,
+      upscaleFilter: 'fsr1',
+      allowRuntimeResolutionSwitch: true,
+      dynamicResTargetFps: 30,
       enableFsr1: true,
       enableSpirvDiskCache: true,
       use16KbPageAlignment: true,
       enableValidationLayers: false,
       presentMode: 'mailbox-low-latency',
       textureCompressionMode: 'bc-to-astc',
+      astcTranscode: { ...DEFAULT_ASTC_CONFIG },
       maxDrawThreads: 4,
     },
+    audio: { ...DEFAULT_AUDIO_CONFIG },
+    logging: { ...DEFAULT_LOGGING_CONFIG },
+    perfHud: { ...DEFAULT_PERF_HUD_CONFIG },
+    gamepad: { ...DEFAULT_GAMEPAD_CONFIG },
+    gpuProfiler: { ...DEFAULT_GPU_PROFILER_CONFIG },
+    shaderOpt: { ...DEFAULT_SHADER_OPT },
     touch: createDefaultTouchLayout('action'),
   },
   {
@@ -154,16 +329,40 @@ export const STARTER_PROFILES: PortProfile[] = [
     },
     adreno: {
       driverProfile: 'qualcomm-stock',
+      driverChooser: {
+        ...DEFAULT_ADRENO_DRIVER_CONFIG,
+        selectedDriverPreset: 'system-default',
+        customDriverArchiveName: 'system_vendor_icd',
+        customLibraryEntrypoint: '/vendor/lib64/hw/vulkan.adreno.so',
+        customDriverMetaName: 'Android System Vendor ICD (Stock Qualcomm)',
+        useAdrenotoolsLibdlHook: false,
+      },
       targetSocTier: 'adreno-7xx-8xx',
       resolutionScale: 1.25,
+      resolutionScaleX: 1.25,
+      resolutionScaleY: 1.25,
+      lockResolutionAspect: true,
+      aspectRatioMode: 'android-20-9',
+      targetDisplayWidth: 2400,
+      targetDisplayHeight: 1080,
+      upscaleFilter: 'bilinear',
+      allowRuntimeResolutionSwitch: true,
+      dynamicResTargetFps: 60,
       enableFsr1: false,
       enableSpirvDiskCache: true,
       use16KbPageAlignment: true,
       enableValidationLayers: false,
       presentMode: 'fifo-vsync',
       textureCompressionMode: 'bc-to-astc',
+      astcTranscode: { ...DEFAULT_ASTC_CONFIG, blockFootprint: '6x6' },
       maxDrawThreads: 3,
     },
+    audio: { ...DEFAULT_AUDIO_CONFIG, framesPerBurst: 128 },
+    logging: { ...DEFAULT_LOGGING_CONFIG },
+    perfHud: { ...DEFAULT_PERF_HUD_CONFIG },
+    gamepad: { ...DEFAULT_GAMEPAD_CONFIG },
+    gpuProfiler: { ...DEFAULT_GPU_PROFILER_CONFIG },
+    shaderOpt: { ...DEFAULT_SHADER_OPT },
     touch: createDefaultTouchLayout('racing'),
   },
 ];
@@ -212,16 +411,33 @@ export function createBlankProfile(index: number): PortProfile {
     },
     adreno: {
       driverProfile: 'auto-select',
+      driverChooser: { ...DEFAULT_ADRENO_DRIVER_CONFIG },
       targetSocTier: 'adreno-7xx-8xx',
       resolutionScale: 1.0,
+      resolutionScaleX: 1.0,
+      resolutionScaleY: 1.0,
+      lockResolutionAspect: true,
+      aspectRatioMode: 'native-16-9',
+      targetDisplayWidth: 2400,
+      targetDisplayHeight: 1080,
+      upscaleFilter: 'fsr1',
+      allowRuntimeResolutionSwitch: true,
+      dynamicResTargetFps: 0,
       enableFsr1: true,
       enableSpirvDiskCache: true,
       use16KbPageAlignment: true,
       enableValidationLayers: false,
       presentMode: 'mailbox-low-latency',
       textureCompressionMode: 'bc-to-astc',
+      astcTranscode: { ...DEFAULT_ASTC_CONFIG },
       maxDrawThreads: 4,
     },
+    audio: { ...DEFAULT_AUDIO_CONFIG },
+    logging: { ...DEFAULT_LOGGING_CONFIG },
+    perfHud: { ...DEFAULT_PERF_HUD_CONFIG },
+    gamepad: { ...DEFAULT_GAMEPAD_CONFIG },
+    gpuProfiler: { ...DEFAULT_GPU_PROFILER_CONFIG },
+    shaderOpt: { ...DEFAULT_SHADER_OPT },
     touch: createDefaultTouchLayout('action'),
   };
 }
