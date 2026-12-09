@@ -1,0 +1,6 @@
+{
+  "name": "ReXGlue Studio",
+  "description": "Xbox 360 ISO and XEX2 inspector and Android NDK Vulkan static recompilation project generator for the ReXGlue SDK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
